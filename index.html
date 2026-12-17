@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>রক পেপার সিজার — পাথর, কাগজ, কাঁচি</title>
+<meta name="description" content="বাংলা রক পেপার সিজার গেম — কম্পিউটারের বিরুদ্ধে খেলো, স্কোর আর স্ট্রিক ধরে রাখো!">
+<meta name="theme-color" content="#1b2a6b">
+<style>
+:root{
+  --navy:#1b2a6b; --navy2:#24358a; --gold:#f5b921; --gold2:#ffd964;
+  --red:#e0342b; --green:#18a957; --card:#ffffff; --ink:#17203f; --mut:#5c6690;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Noto Sans Bengali","Hind Siliguri","Nirmala UI",system-ui,sans-serif;
+  background:linear-gradient(180deg,#141f52,#1b2a6b 55%,#101842);background-attachment:fixed;
+  color:var(--ink);min-height:100vh;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:520px;margin:0 auto;padding:12px 12px 34px}
+header.top{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:6px 2px 12px;gap:8px}
+header.top h1{font-size:24px;letter-spacing:.3px}
+header.top h1 .gold{color:var(--gold)}
+.hbtns{display:flex;gap:6px}
+.iconbtn{background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:7px 10px;font-size:15px}
+.iconbtn.on{background:var(--gold);color:#3d2800;font-weight:700}
+.score{display:flex;gap:8px;margin-bottom:10px}
+.score .box{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+  color:#fff;border-radius:14px;padding:8px 6px;text-align:center}
+.score .box b{display:block;font-size:26px;color:var(--gold2);line-height:1.15}
+.score .box small{display:block;font-size:12px;color:#c9d2ff}
+.score .box.draw b{color:#fff}
+.arena{background:var(--card);border-radius:20px;padding:18px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.vs{display:flex;align-items:center;justify-content:space-around;text-align:center}
+.side{width:38%}
+.side .who{font-size:13px;color:var(--mut);font-weight:700;margin-bottom:4px}
+.hand{font-size:76px;line-height:1.25;display:inline-block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+.hand.flip{transform:scaleX(-1)}
+.hand.shake{animation:shake .32s ease-in-out 3}
+.hand.flip.shake{animation:shakeFlip .32s ease-in-out 3}
+.hand.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.hand.flip.pop{animation:popFlip .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes shake{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(-10deg)}}
+@keyframes shakeFlip{0%,100%{transform:scaleX(-1) translateY(0) rotate(0)}50%{transform:scaleX(-1) translateY(-16px) rotate(10deg)}}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes popFlip{0%{transform:scaleX(-1) scale(.4)}100%{transform:scaleX(-1) scale(1)}}
+.vsbadge{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--gold2);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.msg{min-height:56px;text-align:center;padding:12px 6px 2px}
+.msg .big{font-size:22px;font-weight:800}
+.msg .sub{font-size:14px;color:var(--mut);margin-top:2px}
+.msg.win .big{color:var(--green)} .msg.lose .big{color:var(--red)} .msg.draw .big{color:var(--navy2)}
+.choices{display:flex;gap:10px;margin-top:14px}
+.choice{flex:1;background:linear-gradient(180deg,#fff,#eef1ff);border:2px solid #d7ddff;border-radius:18px;
+  padding:14px 4px 10px;text-align:center;transition:transform .12s,border-color .12s,box-shadow .12s}
+.choice .em{font-size:46px;line-height:1.2;display:block}
+.choice .nm{font-size:15px;font-weight:700;color:var(--navy)}
+.choice:active{transform:scale(.94)}
+.choice.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,185,33,.35);transform:translateY(-3px)}
+.choice:disabled{opacity:.55}
+.controls{display:flex;gap:8px;margin-top:14px;align-items:center}
+.mode{display:flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px;flex:1}
+.mode button{flex:1;background:transparent;color:#dbe2ff;border-radius:9px;padding:8px 2px;font-size:13.5px;font-weight:700}
+.mode button.on{background:var(--gold);color:#3d2800}
+.reset{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700}
+.stats{display:flex;gap:8px;margin-top:10px}
+.stats .chip{flex:1;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;
+  border-radius:12px;padding:7px 4px;text-align:center;font-size:12.5px}
+.stats .chip b{display:block;font-size:16px;color:var(--gold2)}
+.history{margin-top:12px;color:#c9d2ff;font-size:13px;text-align:center;min-height:20px;letter-spacing:2px}
+.rules{margin-top:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+  color:#e6ebff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.7}
+footer{color:#8f9bd6;text-align:center;font-size:12.5px;margin-top:16px}
+.oppbar{display:flex;background:rgba(255,255,255,.14);border-radius:12px;padding:3px;margin-bottom:10px}
+.oppbar button{flex:1;background:transparent;color:#dbe2ff;border-radius:9px;padding:9px 2px;font-size:14px;font-weight:700}
+.oppbar button.on{background:var(--gold);color:#3d2800}
+.online{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;
+  padding:12px;margin-bottom:10px;color:#fff;display:none}
+.online.show{display:block}
+.online .row{display:flex;gap:8px;margin-top:8px}
+.online .row:first-child{margin-top:0}
+.obtn{flex:1;background:var(--gold);color:#3d2800;border-radius:11px;padding:11px 6px;font-size:14.5px;font-weight:800}
+.obtn.alt{background:rgba(255,255,255,.16);color:#fff}
+.obtn:disabled{opacity:.5}
+.online input{flex:1.2;min-width:0;border:none;border-radius:11px;padding:11px;font-size:16px;font-weight:800;
+  text-align:center;letter-spacing:3px;text-transform:uppercase;font-family:inherit}
+.roomcode{text-align:center;font-size:15px;color:#c9d2ff}
+.roomcode b{display:block;font-size:34px;letter-spacing:6px;color:var(--gold2)}
+.ostatus{text-align:center;font-size:13.5px;color:#c9d2ff;margin-top:9px;min-height:19px}
+.ostatus.ok{color:#7be8a8}.ostatus.err{color:#ffb3ae}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:50;pointer-events:none;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>✊ রক পেপার <span class="gold">সিজার</span></h1>
+    <div class="hbtns">
+      <button class="iconbtn on" id="soundBtn" title="শব্দ">🔊</button>
+    </div>
+  </header>
+
+  <div class="oppbar" id="oppBar">
+    <button data-opp="cpu" class="on">💻 কম্পিউটারের সাথে</button>
+    <button data-opp="online">🌐 অনলাইন বন্ধুর সাথে</button>
+  </div>
+
+  <div class="online" id="onlinePanel">
+    <div class="row">
+      <button class="obtn" id="createBtn">🏠 রুম বানাও</button>
+      <input id="joinCode" maxlength="6" placeholder="কোড" autocomplete="off">
+      <button class="obtn alt" id="joinBtn">যোগ দাও</button>
+    </div>
+    <div class="roomcode" id="roomBox" style="display:none">তোমার রুম কোড<b id="roomCode"></b></div>
+    <div class="row" id="shareRow" style="display:none">
+      <button class="obtn alt" id="copyBtn">📋 লিংক কপি</button>
+      <button class="obtn alt" id="shareBtn">📤 বন্ধুকে পাঠাও</button>
+      <button class="obtn alt" id="leaveBtn">✖ বের হও</button>
+    </div>
+    <div class="ostatus" id="oStatus">রুম বানিয়ে কোডটা বন্ধুকে পাঠাও, অথবা বন্ধুর কোড দিয়ে যোগ দাও।</div>
+  </div>
+
+  <div class="score">
+    <div class="box"><b id="pScore">০</b><small>তুমি</small></div>
+    <div class="box draw"><b id="dScore">০</b><small>ড্র</small></div>
+    <div class="box"><b id="cScore">০</b><small id="oppScoreLabel">কম্পিউটার</small></div>
+  </div>
+
+  <div class="arena">
+    <div class="vs">
+      <div class="side"><div class="who">তুমি</div><span class="hand" id="pHand">✊</span></div>
+      <div class="vsbadge">VS</div>
+      <div class="side"><div class="who" id="oppWho">কম্পিউটার</div><span class="hand flip" id="cHand">✊</span></div>
+    </div>
+    <div class="msg" id="msg">
+      <div class="big">একটা বেছে নাও!</div>
+      <div class="sub">পাথর, কাগজ নাকি কাঁচি?</div>
+    </div>
+    <div class="choices">
+      <button class="choice" data-m="rock"><span class="em">✊</span><span class="nm">পাথর</span></button>
+      <button class="choice" data-m="paper"><span class="em">✋</span><span class="nm">কাগজ</span></button>
+      <button class="choice" data-m="scissors"><span class="em">✌️</span><span class="nm">কাঁচি</span></button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="mode" id="modeBar">
+      <button data-mode="0" class="on">ফ্রি খেলা</button>
+      <button data-mode="3">সেরা ৩</button>
+      <button data-mode="5">সেরা ৫</button>
+    </div>
+    <button class="reset" id="resetBtn">↺ রিসেট</button>
+  </div>
+
+  <div class="stats">
+    <div class="chip"><b id="roundN">০</b>রাউন্ড</div>
+    <div class="chip"><b id="streakN">০</b>জয়ের ধারা 🔥</div>
+    <div class="chip"><b id="bestN">০</b>সেরা ধারা</div>
+    <div class="chip"><b id="winPct">—</b>জয়ের হার</div>
+  </div>
+  <div class="history" id="history"></div>
+
+  <div class="rules">
+    <b>নিয়ম:</b> ✊ পাথর কাঁচিকে ভাঙে · ✌️ কাঁচি কাগজ কাটে · ✋ কাগজ পাথরকে ঢেকে ফেলে।<br>
+    সেরা ৩ / সেরা ৫ মোডে আগে লক্ষ্যে পৌঁছালেই ম্যাচ শেষ!
+  </div>
+  <footer>বন্ধুর জন্য বানানো 🎮</footer>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+var MOVES = {
+  rock:     { em: "✊", bn: "পাথর", beats: "scissors" },
+  paper:    { em: "✋", bn: "কাগজ", beats: "rock" },
+  scissors: { em: "✌️", bn: "কাঁচি", beats: "paper" }
+};
+var KEYS = ["rock", "paper", "scissors"];
+var BN = "০১২৩৪৫৬৭৮৯";
+function bn(n){ return String(n).replace(/\d/g, function(d){ return BN[+d]; }); }
+
+var state = { p:0, c:0, d:0, round:0, streak:0, best:0, mode:0, busy:false, over:false, hist:[] };
+try {
+  var saved = JSON.parse(localStorage.getItem("rps-best") || "0");
+  if (saved > 0) state.best = saved;
+} catch(e){}
+
+var $ = function(id){ return document.getElementById(id); };
+var pHand=$("pHand"), cHand=$("cHand"), msg=$("msg");
+var choiceBtns = Array.prototype.slice.call(document.querySelectorAll(".choice"));
+
+/* ---------- sound (WebAudio, no files) ---------- */
+var soundOn = true, actx = null;
+function tone(freq, dur, type, vol, delay){
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    var t = actx.currentTime + (delay || 0);
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+function sndShake(){ tone(220,.09,"triangle",.08,0); tone(220,.09,"triangle",.08,.32); tone(220,.09,"triangle",.08,.64); }
+function sndWin(){ [523,659,784,1047].forEach(function(f,i){ tone(f,.22,"sine",.14,i*.11); }); }
+function sndLose(){ [392,330,262].forEach(function(f,i){ tone(f,.25,"sawtooth",.05,i*.14); }); }
+function sndDraw(){ tone(440,.18,"sine",.1,0); tone(440,.18,"sine",.1,.2); }
+
+$("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊" : "🔇";
+  this.classList.toggle("on", soundOn);
+});
+
+/* ---------- confetti ---------- */
+function confetti(){
+  var colors = ["#f5b921","#ffd964","#18a957","#e0342b","#4d7cff","#ff7ac8"];
+  for (var i=0;i<42;i++){
+    var s = document.createElement("div");
+    s.className = "confetti";
+    s.style.left = Math.random()*100 + "vw";
+    s.style.background = colors[i % colors.length];
+    document.body.appendChild(s);
+    (function(el){
+      var x = (Math.random()-0.5)*160, r = Math.random()*720-360, d = 1400+Math.random()*900;
+      el.animate([
+        { transform:"translate(0,0) rotate(0deg)", opacity:1 },
+        { transform:"translate("+x+"px,"+(window.innerHeight+40)+"px) rotate("+r+"deg)", opacity:.9 }
+      ], { duration:d, easing:"cubic-bezier(.2,.7,.4,1)" }).onfinish = function(){ el.remove(); };
+    })(s);
+  }
+}
+
+/* ---------- game ---------- */
+function render(){
+  $("pScore").textContent = bn(state.p);
+  $("cScore").textContent = bn(state.c);
+  $("dScore").textContent = bn(state.d);
+  $("roundN").textContent = bn(state.round);
+  $("streakN").textContent = bn(state.streak);
+  $("bestN").textContent = bn(state.best);
+  var decided = state.p + state.c;
+  $("winPct").textContent = decided ? bn(Math.round(state.p/decided*100)) + "%" : "—";
+  $("history").textContent = state.hist.slice(-14).join(" ");
+}
+function setMsg(big, sub, cls){
+  msg.className = "msg " + (cls || "");
+  msg.innerHTML = '<div class="big"></div><div class="sub"></div>';
+  msg.children[0].textContent = big;
+  msg.children[1].textContent = sub;
+}
+function target(){ return state.mode ? Math.ceil(state.mode/2) : 0; }
+
+var online = { on:false, peer:null, conn:null, code:"", host:false, connected:false,
+               myPick:null, oppPick:null, revealing:false };
+function oppName(){ return online.on ? "বন্ধু" : "কম্পিউটার"; }
+
+function play(player){
+  if (online.on){ onlinePick(player); return; }
+  if (state.busy) return;
+  if (state.over){ reset(false); }
+  var comp = KEYS[Math.floor(Math.random()*3)];
+  reveal(player, comp);
+}
+
+function reveal(player, comp){
+  state.busy = true;
+  choiceBtns.forEach(function(b){
+    b.disabled = true;
+    b.classList.toggle("sel", b.dataset.m === player);
+  });
+  pHand.textContent = "✊"; cHand.textContent = "✊";
+  pHand.className = "hand shake"; cHand.className = "hand flip shake";
+  setMsg("রক… পেপার… সিজার!", "হাত নাড়াচ্ছে…", "");
+  sndShake();
+
+  setTimeout(function(){
+    pHand.textContent = MOVES[player].em;
+    cHand.textContent = MOVES[comp].em;
+    pHand.className = "hand pop"; cHand.className = "hand flip pop";
+    state.round++;
+
+    var result;
+    if (player === comp) result = "draw";
+    else if (MOVES[player].beats === comp) result = "win";
+    else result = "lose";
+
+    var line = "তুমি " + MOVES[player].bn + " · " + oppName() + " " + MOVES[comp].bn;
+    if (result === "win"){
+      state.p++; state.streak++;
+      if (state.streak > state.best){
+        state.best = state.streak;
+        try { localStorage.setItem("rps-best", String(state.best)); } catch(e){}
+      }
+      state.hist.push("✅");
+      setMsg("🎉 তুমি জিতলে!", line, "win");
+      sndWin();
+      if (state.streak >= 3) confetti();
+    } else if (result === "lose"){
+      state.c++; state.streak = 0;
+      state.hist.push("❌");
+      setMsg(online.on ? "😅 বন্ধু জিতল!" : "😅 কম্পিউটার জিতল!", line, "lose");
+      sndLose();
+    } else {
+      state.d++;
+      state.hist.push("🤝");
+      setMsg("🤝 ড্র!", line, "draw");
+      sndDraw();
+    }
+    render();
+
+    var t = target();
+    if (t && (state.p >= t || state.c >= t)){
+      state.over = true;
+      if (state.p >= t){
+        setMsg("🏆 ম্যাচ জিতলে তুমি!", bn(state.p) + "–" + bn(state.c) + " · আবার খেলতে যেকোনো হাত বেছে নাও", "win");
+        confetti(); setTimeout(confetti, 450);
+      } else {
+        setMsg(online.on ? "🤝 ম্যাচ জিতল বন্ধু!" : "💻 ম্যাচ জিতল কম্পিউটার!", bn(state.p) + "–" + bn(state.c) + " · আবার খেলতে যেকোনো হাত বেছে নাও", "lose");
+      }
+    }
+
+    choiceBtns.forEach(function(b){ b.disabled = false; b.classList.remove("sel"); });
+    state.busy = false;
+    if (online.on){
+      online.myPick = null; online.oppPick = null; online.revealing = false;
+      if (!state.over && online.connected){
+        var rAt = state.round;
+        setTimeout(function(){ if (!state.busy && !online.myPick && state.round === rAt)
+          setMsg("আবার বেছে নাও!", "দুজনেই বাছলেই ফল দেখাবে", ""); }, 1600);
+      }
+    }
+  }, 1000);
+}
+
+choiceBtns.forEach(function(b){
+  b.addEventListener("click", function(){ play(b.dataset.m); });
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "1") play("rock");
+  else if (e.key === "2") play("paper");
+  else if (e.key === "3") play("scissors");
+});
+
+function reset(announce){
+  state.p = state.c = state.d = state.round = state.streak = 0;
+  state.over = false; state.hist = [];
+  pHand.textContent = "✊"; cHand.textContent = "✊";
+  pHand.className = "hand"; cHand.className = "hand flip";
+  if (announce !== false) setMsg("নতুন খেলা!", "পাথর, কাগজ নাকি কাঁচি?", "");
+  render();
+}
+$("resetBtn").addEventListener("click", function(){ if (state.busy) return; reset(true); if (online.on && online.connected) sendMsg({t:"reset"}); });
+
+$("modeBar").addEventListener("click", function(e){
+  var btn = e.target.closest("button");
+  if (!btn || state.busy) return;
+  Array.prototype.forEach.call(this.children, function(b){ b.classList.toggle("on", b === btn); });
+  state.mode = +btn.dataset.mode;
+  if (online.on && online.connected) sendMsg({t:"mode", mode:state.mode});
+  reset(false);
+  setMsg(state.mode ? "সেরা " + bn(state.mode) + " — আগে " + bn(target()) + " জয়!" : "ফ্রি খেলা!",
+         "পাথর, কাগজ নাকি কাঁচি?", "");
+});
+
+
+/* ---------- online multiplayer (PeerJS, peer-to-peer) ---------- */
+function oStatus(txt, cls){
+  var el = $("oStatus"); el.textContent = txt; el.className = "ostatus " + (cls || "");
+}
+function sendMsg(m){ try { if (online.conn && online.conn.open) online.conn.send(m); } catch(e){} }
+function roomLink(){ return location.origin + location.pathname + "?room=" + online.code; }
+function genCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", c = "";
+  for (var i=0;i<6;i++) c += chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+function peerId(code){ return "rps-bd-" + code.toLowerCase(); }
+function peerReady(){
+  if (typeof Peer === "undefined"){
+    oStatus("⚠️ অনলাইন লাইব্রেরি লোড হয়নি — ইন্টারনেট চেক করে পেজটা রিফ্রেশ করো। কম্পিউটারের সাথে খেলা যাবে।", "err");
+    return false;
+  }
+  return true;
+}
+function setOnlineUI(){
+  $("onlinePanel").classList.toggle("show", online.on);
+  Array.prototype.forEach.call($("oppBar").children, function(b){
+    b.classList.toggle("on", (b.dataset.opp === "online") === online.on);
+  });
+  $("oppScoreLabel").textContent = oppName();
+  $("oppWho").textContent = oppName();
+}
+function switchOpponent(toOnline){
+  if (online.on === toOnline) return;
+  if (!toOnline) leaveRoom(true);
+  online.on = toOnline;
+  setOnlineUI();
+  reset(false);
+  if (toOnline) setMsg("অনলাইন মোড 🌐", "রুম বানাও অথবা বন্ধুর কোডে যোগ দাও", "");
+  else setMsg("একটা বেছে নাও!", "পাথর, কাগজ নাকি কাঁচি?", "");
+}
+$("oppBar").addEventListener("click", function(e){
+  var btn = e.target.closest("button");
+  if (btn && !state.busy) switchOpponent(btn.dataset.opp === "online");
+});
+
+function showRoom(code){
+  online.code = code;
+  $("roomCode").textContent = code;
+  $("roomBox").style.display = "block";
+  $("shareRow").style.display = "flex";
+}
+function wireConn(conn){
+  online.conn = conn;
+  conn.on("open", function(){
+    online.connected = true;
+    oStatus("✅ বন্ধু যুক্ত হয়েছে! এখন দুজনেই হাত বেছে নাও।", "ok");
+    setMsg("বন্ধু এসে গেছে! 🎮", "একটা বেছে নাও — দুজনেই বাছলেই ফল দেখাবে", "");
+    if (online.host) sendMsg({t:"mode", mode:state.mode});
+    tone(784,.2,"sine",.12,0); tone(1047,.25,"sine",.12,.15);
+  });
+  conn.on("data", function(m){
+    if (!m || typeof m !== "object") return;
+    if (m.t === "pick" && MOVES[m.move]){
+      online.oppPick = m.move;
+      if (online.myPick) tryReveal();
+      else if (!state.busy) setMsg("বন্ধু বেছে নিয়েছে 👀", "এবার তুমি বেছে নাও!", "");
+    } else if (m.t === "mode" && [0,3,5].indexOf(m.mode) >= 0){
+      state.mode = m.mode;
+      Array.prototype.forEach.call($("modeBar").children, function(b){
+        b.classList.toggle("on", +b.dataset.mode === state.mode);
+      });
+      reset(false);
+      setMsg(state.mode ? "সেরা " + bn(state.mode) + " — আগে " + bn(target()) + " জয়!" : "ফ্রি খেলা!",
+             "পাথর, কাগজ নাকি কাঁচি?", "");
+    } else if (m.t === "reset"){
+      online.myPick = null; online.oppPick = null;
+      choiceBtns.forEach(function(b){ b.disabled = false; b.classList.remove("sel"); });
+      reset(true);
+    }
+  });
+  conn.on("close", function(){ onDisconnect("বন্ধু সংযোগ ছেড়ে গেছে 😢 আবার রুম বানাও বা যোগ দাও।"); });
+  conn.on("error", function(){ onDisconnect("সংযোগে সমস্যা হয়েছে 😢 আবার চেষ্টা করো।"); });
+}
+function onDisconnect(txt){
+  if (!online.on) return;
+  online.connected = false; online.conn = null;
+  online.myPick = null; online.oppPick = null;
+  choiceBtns.forEach(function(b){ b.disabled = false; b.classList.remove("sel"); });
+  oStatus(txt, "err");
+  if (!state.busy) setMsg("সংযোগ বিচ্ছিন্ন", "নতুন রুম বানাও অথবা আবার যোগ দাও", "lose");
+}
+function destroyPeer(){
+  try { if (online.conn) online.conn.close(); } catch(e){}
+  try { if (online.peer) online.peer.destroy(); } catch(e){}
+  online.peer = null; online.conn = null; online.connected = false;
+  online.myPick = null; online.oppPick = null; online.host = false;
+}
+function leaveRoom(silent){
+  destroyPeer();
+  online.code = "";
+  $("roomBox").style.display = "none";
+  $("shareRow").style.display = "none";
+  if (!silent) oStatus("রুম থেকে বের হয়ে গেছ। রুম বানিয়ে কোডটা বন্ধুকে পাঠাও, অথবা বন্ধুর কোড দিয়ে যোগ দাও।", "");
+}
+
+$("createBtn").addEventListener("click", function(){
+  if (!peerReady()) return;
+  destroyPeer();
+  online.host = true;
+  var code = genCode();
+  oStatus("রুম বানানো হচ্ছে…", "");
+  var peer = new Peer(peerId(code));
+  online.peer = peer;
+  peer.on("open", function(){
+    showRoom(code);
+    oStatus("রুম তৈরি! কোডটা বন্ধুকে পাঠাও — বন্ধু যোগ দিলেই খেলা শুরু।", "ok");
+    setMsg("বন্ধুর অপেক্ষায়… ⏳", "কোড: " + code, "");
+  });
+  peer.on("connection", function(conn){
+    if (online.connected){ try { conn.close(); } catch(e){} return; }
+    wireConn(conn);
+  });
+  peer.on("error", function(err){
+    if (err && err.type === "unavailable-id"){ $("createBtn").click(); return; }
+    oStatus("⚠️ রুম বানানো যায়নি (" + (err && err.type || "error") + ") — আবার চেষ্টা করো।", "err");
+  });
+});
+
+function joinRoom(code){
+  if (!peerReady()) return;
+  code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 6){ oStatus("⚠️ ৬ অক্ষরের সঠিক কোড দাও।", "err"); return; }
+  destroyPeer();
+  online.host = false;
+  showRoom(code);
+  oStatus("রুমে যোগ দেওয়া হচ্ছে…", "");
+  var peer = new Peer();
+  online.peer = peer;
+  peer.on("open", function(){
+    var conn = peer.connect(peerId(code), { reliable:true });
+    wireConn(conn);
+    setTimeout(function(){
+      if (!online.connected && online.peer === peer)
+        oStatus("⚠️ রুম পাওয়া যাচ্ছে না — কোড ঠিক আছে তো? বন্ধু রুম বানিয়ে অপেক্ষা করছে কিনা দেখো।", "err");
+    }, 9000);
+  });
+  peer.on("error", function(err){
+    if (err && err.type === "peer-unavailable")
+      oStatus("⚠️ এই কোডের রুম নেই — কোডটা আবার চেক করো।", "err");
+    else oStatus("⚠️ যোগ দেওয়া যায়নি (" + (err && err.type || "error") + ") — আবার চেষ্টা করো।", "err");
+  });
+}
+$("joinBtn").addEventListener("click", function(){ joinRoom($("joinCode").value); });
+$("joinCode").addEventListener("keydown", function(e){ if (e.key === "Enter") joinRoom(this.value); });
+$("leaveBtn").addEventListener("click", function(){ leaveRoom(false); reset(false);
+  setMsg("অনলাইন মোড 🌐", "রুম বানাও অথবা বন্ধুর কোডে যোগ দাও", ""); });
+
+$("copyBtn").addEventListener("click", function(){
+  var link = roomLink(), btn = this;
+  function done(){ btn.textContent = "✅ কপি হয়েছে"; setTimeout(function(){ btn.textContent = "📋 লিংক কপি"; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(link).then(done, function(){ window.prompt("লিংকটা কপি করো:", link); });
+  else window.prompt("লিংকটা কপি করো:", link);
+});
+$("shareBtn").addEventListener("click", function(){
+  var link = roomLink();
+  if (navigator.share)
+    navigator.share({ title:"রক পেপার সিজার", text:"আমার সাথে রক পেপার সিজার খেলো! রুম কোড: " + online.code, url:link }).catch(function(){});
+  else $("copyBtn").click();
+});
+
+function onlinePick(player){
+  if (state.busy || online.revealing) return;
+  if (!online.connected){
+    setMsg("আগে বন্ধুকে যুক্ত করো 🌐", "রুম বানিয়ে কোড পাঠাও, অথবা কোড দিয়ে যোগ দাও", "");
+    oStatus("⚠️ এখনো কেউ যুক্ত হয়নি — আগে রুম বানাও বা যোগ দাও।", "err");
+    return;
+  }
+  if (online.myPick) return;
+  if (state.over){ reset(false); sendMsg({t:"reset"}); }
+  online.myPick = player;
+  choiceBtns.forEach(function(b){
+    b.disabled = true;
+    b.classList.toggle("sel", b.dataset.m === player);
+  });
+  sendMsg({t:"pick", move:player});
+  if (online.oppPick) tryReveal();
+  else setMsg("তুমি বেছেছ " + MOVES[player].em, "বন্ধুর বাছাইয়ের অপেক্ষায়… 👀", "");
+}
+function tryReveal(){
+  if (online.revealing || !online.myPick || !online.oppPick) return;
+  online.revealing = true;
+  var mine = online.myPick, theirs = online.oppPick;
+  reveal(mine, theirs);
+}
+
+/* auto-join from ?room=CODE link */
+(function(){
+  try {
+    var room = new URLSearchParams(location.search).get("room");
+    if (room){
+      switchOpponent(true);
+      $("joinCode").value = room.toUpperCase();
+      joinRoom(room);
+    }
+  } catch(e){}
+})();
+
+render();
+</script>
+</body>
+</html>
